@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - Smart Lost & Found</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+
+<body>
+
+    <!-- MAIN APP -->
+    <div class="app">
+
+
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+
+            <div class="top-brand">
+                📍
+                <span>Smart Lost & Found</span>
+            </div>
+
+
+            <div class="top-user">
+
+                <span id="topUserName">User</span>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- MAIN LAYOUT -->
+        <div class="layout">
+
+
+            <!-- SIDEBAR -->
+            <aside class="sidebar">
+
+                <nav>
+
+
+                    <!-- HOME -->
+                    <a href="dashboard.html"
+                       class="nav-item active">
+
+                        🏠
+
+                        <span>
+                            Home
+                        </span>
+
+                    </a>
+
+
+                    <!-- REPORT LOST -->
+                    <a href="lost-item.html"
+                       class="nav-item">
+
+                        🔴
+
+                        <span>
+                            Report Lost Item
+                        </span>
+
+                    </a>
+
+
+                    <!-- REPORT FOUND -->
+                    <a href="found-item.html"
+                       class="nav-item">
+
+                        🟢
+
+                        <span>
+                            Report Found Item
+                        </span>
+
+                    </a>
+
+
+                    <!-- MY ITEMS -->
+                    <a href="items.html"
+                       class="nav-item">
+
+                        📋
+
+                        <span>
+                            My Items
+                        </span>
+
+                    </a>
+
+
+                    <!-- MATCHES -->
+                    <a href="matches.html"
+                       class="nav-item">
+
+                        🔍
+
+                        <span>
+                            Matches
+                        </span>
+
+                    </a>
+
+
+                    <!-- PROFILE -->
+                    <a href="profile.html"
+                       class="nav-item">
+
+                        👤
+
+                        <span>
+                            Profile
+                        </span>
+
+                    </a>
+
+                </nav>
+
+
+                <!-- LOGOUT -->
+                <a href="index.html"
+                   class="logout">
+
+                    🚪
+
+                    <span>
+                        Logout
+                    </span>
+
+                </a>
+
+            </aside>
+
+
+
+            <!-- CONTENT -->
+            <main class="content">
+
+
+                <!-- PAGE TITLE -->
+                <div class="page-title">
+
+                    <h1>
+                        Welcome, <span id="dashboardUserName">User</span> 👋
+                    </h1>
+
+                    <p>
+                        Together we can bring lost items back home.
+                    </p>
+
+                </div>
+
+
+
+                <!-- DASHBOARD CARDS -->
+                <div class="dashboard-grid">
+
+
+                    <!-- LOST ITEM -->
+                    <a href="lost-item.html"
+                       class="action-card pink">
+
+                        <div class="card-icon">
+                            🔴
+                        </div>
+
+                        <h2>
+                            Report Lost Item
+                            <span class="dashboard-count"
+                                  id="lostCount">0</span>
+                        </h2>
+
+                        <p>
+                            Tell us about the item you lost
+                        </p>
+
+                    </a>
+
+
+
+                    <!-- FOUND ITEM -->
+                    <a href="found-item.html"
+                       class="action-card green">
+
+                        <div class="card-icon">
+                            🟢
+                        </div>
+
+                        <h2>
+                            Report Found Item
+                            <span class="dashboard-count"
+                                  id="foundCount">0</span>
+                        </h2>
+
+                        <p>
+                            Help someone get their item back
+                        </p>
+
+                    </a>
+
+
+
+                    <!-- MATCHES -->
+                    <a href="matches.html"
+                       class="action-card purple">
+
+                        <div class="card-icon">
+                            🔍
+                        </div>
+
+                        <h2>
+                            View Matches
+                            <span class="dashboard-count"
+                                  id="matchCount">0</span>
+                        </h2>
+
+                        <p>
+                            Check for possible matches
+                        </p>
+
+                    </a>
+
+
+
+                    <!-- MY ITEMS -->
+                    <a href="items.html"
+                       class="action-card blue">
+
+                        <div class="card-icon">
+                            📋
+                        </div>
+
+                        <h2>
+                            My Items
+                            <span class="dashboard-count"
+                                  id="itemCount">0</span>
+                        </h2>
+
+                        <p>
+                            View your reported items
+                        </p>
+
+                    </a>
+
+
+                </div>
+
+
+
+                <!-- RECENT ACTIVITY -->
+                <section class="recent card">
+
+
+                    <div class="section-head">
+
+                        <h2>
+                            Recent Activity
+                        </h2>
+
+                        <a href="items.html">
+                            View all
+                        </a>
+
+                    </div>
+
+
+                    <div id="recentActivity">
+
+                        <p class="no-activity">
+                            No recent activity.
+                        </p>
+
+                    </div>
+
+
+                </section>
+
+
+            </main>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =========================
+            DASHBOARD JAVASCRIPT
+    ========================== -->
+
+<script>
+
+async function loadDashboardData() {
+
+    try {
+
+        // GET ITEMS FROM BACKEND
+
+        const lostResponse = await fetch(
+            "http://localhost:8081/lost-items"
+        );
+
+        const foundResponse = await fetch(
+            "http://localhost:8081/found-items"
+        );
+
+        if (!lostResponse.ok || !foundResponse.ok) {
+            throw new Error("Unable to load dashboard data");
+        }
+
+        const lostItems = await lostResponse.json();
+        const foundItems = await foundResponse.json();
+
+
+        // USER NAME
+
+        const savedUserName = localStorage.getItem("userName");
+
+        if (savedUserName) {
+
+            document.getElementById("topUserName").textContent =
+                savedUserName;
+
+            document.getElementById("dashboardUserName").textContent =
+                savedUserName;
+
+        }
+
+
+        // DASHBOARD COUNTS
+
+        document.getElementById("lostCount").textContent =
+            lostItems.length;
+
+        document.getElementById("foundCount").textContent =
+            foundItems.length;
+
+        document.getElementById("itemCount").textContent =
+            lostItems.length + foundItems.length;
+
+
+        // CALCULATE MATCHES
+
+        let matchCount = 0;
+
+        lostItems.forEach(function(lostItem) {
+
+            foundItems.forEach(function(foundItem) {
+
+                let score = 0;
+
+                if (
+                    lostItem.itemName &&
+                    foundItem.itemName &&
+                    lostItem.itemName.toLowerCase() ===
+                    foundItem.itemName.toLowerCase()
+                ) {
+                    score += 40;
+                }
+
+                if (
+                    lostItem.color &&
+                    foundItem.color &&
+                    lostItem.color.toLowerCase() ===
+                    foundItem.color.toLowerCase()
+                ) {
+                    score += 30;
+                }
+
+                if (
+                    lostItem.location &&
+                    foundItem.location &&
+                    lostItem.location.toLowerCase() ===
+                    foundItem.location.toLowerCase()
+                ) {
+                    score += 30;
+                }
+
+                if (score >= 70) {
+                    matchCount++;
+                }
+
+            });
+
+        });
+
+        document.getElementById("matchCount").textContent =
+            matchCount;
+
+
+        // RECENT ACTIVITY
+
+        const recentActivity =
+            document.getElementById("recentActivity");
+
+        const activities = [
+
+            ...lostItems.map(function(item) {
+                return { ...item, type: "Lost" };
+            }),
+
+            ...foundItems.map(function(item) {
+                return { ...item, type: "Found" };
+            })
+
+        ];
+
+        recentActivity.innerHTML = "";
+
+        if (activities.length > 0) {
+
+            activities.slice(-5).reverse().forEach(function(item) {
+
+                const row = document.createElement("div");
+
+                row.className = "activity-row";
+
+                const icon = item.type === "Lost" ? "🔴" : "🟢";
+
+                const statusClass =
+                    item.type === "Lost" ? "pending" : "matched";
+
+                const statusText =
+                    item.type === "Lost" ? "Pending" : "Found";
+
+                row.innerHTML = `
+
+                    <div class="thumb">
+                        ${icon}
+                    </div>
+
+                    <div>
+
+                        <b>${item.type} Item Reported</b>
+
+                        <p>
+                            ${item.itemName || "Unknown Item"}
+                            •
+                            ${item.location || "Unknown Location"}
+                        </p>
+
+                    </div>
+
+                    <span class="status ${statusClass}">
+                        ${statusText}
+                    </span>
+
+                `;
+
+                recentActivity.appendChild(row);
+
+            });
+
+        }
+
+    } catch (error) {
+
+        console.error("Dashboard Error:", error);
+
+        alert("Unable to load dashboard data. Please check backend.");
+
+    }
+
+}
+
+
+// LOAD DASHBOARD
+
+loadDashboardData();
+
+</script>
+</body>
+</html>

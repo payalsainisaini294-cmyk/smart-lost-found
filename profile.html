@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile - Smart Lost & Found</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+
+        <div class="top-brand">
+            <span class="brand-icon">🔎</span>
+            <span>Smart Lost & Found</span>
+        </div>
+
+        <div class="top-user">
+            <span class="user-avatar" id="topUserAvatar">U</span>
+            <span id="topUserName">User</span>
+        </div>
+
+    </header>
+
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <nav>
+
+                <a href="dashboard.html" class="nav-item">
+                    🏠 Dashboard
+                </a>
+
+                <a href="lost-item.html" class="nav-item">
+                    🔴 Report Lost
+                </a>
+
+                <a href="found-item.html" class="nav-item">
+                    🟢 Report Found
+                </a>
+
+                <a href="items.html" class="nav-item">
+                    📦 My Items
+                </a>
+
+                <a href="matches.html" class="nav-item">
+                    🔗 Matches
+                </a>
+
+                <a href="profile.html" class="nav-item active">
+                    👤 Profile
+                </a>
+
+                <a href="index.html" class="nav-item logout">
+                    🚪 Logout
+                </a>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="content">
+
+            <h1 class="page-title">
+                My Profile
+            </h1>
+
+            <p class="page-subtitle">
+                View and manage your account information.
+            </p>
+
+
+            <!-- PROFILE CARD -->
+            <div class="profile-card">
+
+                <div class="profile-avatar" id="profileAvatar">
+                    U
+                </div>
+
+                <div class="profile-details">
+
+                    <h2 id="profileName">
+                        user
+                    </h2>
+
+                    <p>
+                        <strong>Email:</strong>
+                        <span id="profileEmail">Email</span>
+                    </p>
+
+                    <p>
+                        <strong>Student ID:</strong>
+                        <span id="profileStudentId">student ID</span>
+                    </p>
+
+                    <p>
+                        <strong>Account Type:</strong>
+                        Student
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACCOUNT INFORMATION -->
+            <div class="profile-info-box">
+
+                <h3>
+                    Account Information
+                </h3>
+
+                <p>
+                    Your profile information is used to
+                    manage your lost and found item reports.
+                </p>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+async function loadProfile() {
+
+    const savedEmail = localStorage.getItem("userEmail");
+
+    if (!savedEmail) {
+        alert("Please login again.");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `http://localhost:8081/profile/${encodeURIComponent(savedEmail)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load profile");
+        }
+
+        const user = await response.json();
+
+        document.getElementById("topUserName").textContent = user.name;
+        document.getElementById("topUserAvatar").textContent =
+            user.name.charAt(0).toUpperCase();
+
+        document.getElementById("profileName").textContent = user.name;
+        document.getElementById("profileAvatar").textContent =
+            user.name.charAt(0).toUpperCase();
+
+        document.getElementById("profileEmail").textContent = user.email;
+        document.getElementById("profileStudentId").textContent = user.studentId;
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to load profile. Please try again.");
+    }
+}
+
+loadProfile();
+</script>
+
+</body>
+
+</html>

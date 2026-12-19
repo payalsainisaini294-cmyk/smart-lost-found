@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Panel - Smart Lost & Found</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+
+        <div class="top-brand">
+            <span class="brand-icon">🔎</span>
+            <span>Smart Lost & Found</span>
+        </div>
+
+        <div class="top-user">
+            <span class="user-avatar">A</span>
+            <span>Admin</span>
+        </div>
+
+    </header>
+
+
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <nav>
+
+                <a href="dashboard.html" class="nav-item">
+                    🏠 Dashboard
+                </a>
+
+                <a href="lost-item.html" class="nav-item">
+                    🔴 Report Lost
+                </a>
+
+                <a href="found-item.html" class="nav-item">
+                    🟢 Report Found
+                </a>
+
+                <a href="items.html" class="nav-item">
+                    📦 My Items
+                </a>
+
+                <a href="matches.html" class="nav-item">
+                    🔗 Matches
+                </a>
+
+                <a href="profile.html" class="nav-item">
+                    👤 Profile
+                </a>
+
+                <a href="admin.html" class="nav-item active">
+                    ⚙️ Admin Panel
+                </a>
+
+                <a href="index.html" class="nav-item logout">
+                    🚪 Logout
+                </a>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="content">
+
+            <h1 class="page-title">
+                Admin Panel
+            </h1>
+
+            <p class="page-subtitle">
+                Manage and monitor lost and found reports.
+            </p>
+
+
+            <!-- Statistics -->
+
+            <div class="admin-stats">
+
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon">🔴</div>
+
+                    <div>
+                        <h3 id="totalLost">0</h3>
+                        <p>Lost Items</p>
+                    </div>
+                </div>
+
+
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon">🟢</div>
+
+                    <div>
+                        <h3 id="totalFound">0</h3>
+                        <p>Found Items</p>
+                    </div>
+                </div>
+
+
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon">🔗</div>
+
+                    <div>
+                        <h3 id="totalMatches">0</h3>
+                        <p>Possible Matches</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Recent Reports -->
+
+            <div class="admin-card">
+
+                <h2>Recent Reports</h2>
+
+                <div id="adminReports">
+
+                    <p class="no-reports">
+                        No reports available.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+async function loadAdminData() {
+
+    try {
+
+        const [lostResponse, foundResponse] = await Promise.all([
+            fetch("http://localhost:8081/lost-items"),
+            fetch("http://localhost:8081/found-items")
+        ]);
+
+        if (!lostResponse.ok || !foundResponse.ok) {
+            throw new Error("Unable to fetch reports");
+        }
+
+        const lostItems = await lostResponse.json();
+        const foundItems = await foundResponse.json();
+
+        // Show totals
+        document.getElementById("totalLost").textContent =
+            lostItems.length;
+
+        document.getElementById("totalFound").textContent =
+            foundItems.length;
+
+        // Calculate possible matches
+        let matches = 0;
+
+        lostItems.forEach(function(lostItem) {
+
+            foundItems.forEach(function(foundItem) {
+
+                let score = 0;
+
+                if (
+                    lostItem.itemName?.toLowerCase() ===
+                    foundItem.itemName?.toLowerCase()
+                ) {
+                    score += 40;
+                }
+
+                if (
+                    lostItem.color?.toLowerCase() ===
+                    foundItem.color?.toLowerCase()
+                ) {
+                    score += 30;
+                }
+
+                if (
+                    lostItem.location?.toLowerCase() ===
+                    foundItem.location?.toLowerCase()
+                ) {
+                    score += 30;
+                }
+
+                if (score >= 70) {
+                    matches++;
+                }
+
+            });
+
+        });
+
+        document.getElementById("totalMatches").textContent =
+            matches;
+
+        // Recent Reports
+        const reportsContainer =
+            document.getElementById("adminReports");
+
+        const allReports = [
+            ...lostItems.map(item => ({
+                ...item,
+                type: "Lost"
+            })),
+
+            ...foundItems.map(item => ({
+                ...item,
+                type: "Found"
+            }))
+        ];
+
+        reportsContainer.innerHTML = "";
+
+        if (allReports.length > 0) {
+
+            allReports.slice(-10).reverse().forEach(function(item) {
+
+                const report = document.createElement("div");
+
+                report.className = "admin-report";
+
+                report.innerHTML = `
+                    <div>
+                        <h3>${item.itemName || "Unnamed Item"}</h3>
+                        <p>
+                            ${item.color || "N/A"} |
+                            ${item.location || "N/A"}
+                        </p>
+                    </div>
+
+                    <span class="report-type ${item.type.toLowerCase()}">
+                        ${item.type}
+                    </span>
+                `;
+
+                reportsContainer.appendChild(report);
+
+            });
+
+        } else {
+
+            reportsContainer.innerHTML = "<p>No reports available.</p>";
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to load admin reports. Please try again.");
+
+    }
+
+}
+
+loadAdminData();
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Backend generated files
+backend/target/
+
+# Uploaded images
+backend/uploads/
+
+# IDE files
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db

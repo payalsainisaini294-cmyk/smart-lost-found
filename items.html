@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Items - Smart Lost & Found</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+
+        /* =========================================
+           ITEM PHOTO
+        ========================================= */
+
+        .item-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f5f5ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid #eee;
+        }
+
+        .item-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .no-photo {
+            font-size: 45px;
+            color: #aaa;
+        }
+
+
+        /* =========================================
+           ITEM CARD
+        ========================================= */
+
+        .item-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+
+        /* =========================================
+           ITEM CONTENT
+        ========================================= */
+
+        .item-main-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+
+        /* =========================================
+           ACTION BUTTONS
+        ========================================= */
+
+        .item-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            min-width: 110px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            border: none;
+            padding: 8px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .edit-btn {
+            background: #eeeaff;
+            color: #6c63ff;
+        }
+
+        .edit-btn:hover {
+            background: #6c63ff;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ffe5e5;
+            color: #d93025;
+        }
+
+        .delete-btn:hover {
+            background: #d93025;
+            color: white;
+        }
+
+
+        /* =========================================
+           EDIT MODAL
+        ========================================= */
+
+        .edit-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+            padding: 30px 15px;
+            box-sizing: border-box;
+        }
+
+        .edit-modal-content {
+            background: white;
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .edit-modal-content h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .edit-form-group {
+            margin-bottom: 18px;
+        }
+
+        .edit-form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: #333;
+        }
+
+        .edit-form-group input,
+        .edit-form-group select,
+        .edit-form-group textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .edit-form-group input:focus,
+        .edit-form-group select:focus,
+        .edit-form-group textarea:focus {
+            border-color: #6c63ff;
+        }
+
+        .edit-form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .edit-form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .cancel-edit-btn,
+        .save-edit-btn {
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .cancel-edit-btn {
+            background: #eee;
+            color: #555;
+        }
+
+        .cancel-edit-btn:hover {
+            background: #ddd;
+        }
+
+        .save-edit-btn {
+            background: #6c63ff;
+            color: white;
+        }
+
+        .save-edit-btn:hover {
+            background: #574fd6;
+        }
+
+
+        /* =========================================
+           MOBILE
+        ========================================= */
+
+        @media (max-width: 768px) {
+
+            .item-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .item-main-content {
+                width: 100%;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .item-photo {
+                width: 100%;
+                max-width: 250px;
+                height: 200px;
+            }
+
+            .item-actions {
+                width: 100%;
+                align-items: flex-start;
+            }
+
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+
+            .edit-modal-content {
+                margin: 10px auto;
+                padding: 22px;
+            }
+
+            .edit-form-buttons {
+                flex-direction: column;
+            }
+
+            .cancel-edit-btn,
+            .save-edit-btn {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <div class="app">
+
+        <!-- =========================================
+             TOP BAR
+        ========================================= -->
+
+        <header class="topbar">
+
+            <div class="top-brand">
+                <span class="brand-icon">🔎</span>
+                <span>Smart Lost & Found</span>
+            </div>
+
+            <div class="top-user">
+                <span class="user-avatar" id="itemsUserAvatar">U</span>
+                <span id="itemsUserName">User</span>
+            </div>
+        </header>
+
+
+        <!-- =========================================
+             LAYOUT
+        ========================================= -->
+
+        <div class="layout">
+
+
+            <!-- =========================================
+                 SIDEBAR
+            ========================================= -->
+
+            <aside class="sidebar">
+
+                <nav>
+
+                    <a href="dashboard.html" class="nav-item">
+                        🏠 Dashboard
+                    </a>
+
+                    <a href="lost-item.html" class="nav-item">
+                        🔴 Report Lost
+                    </a>
+
+                    <a href="found-item.html" class="nav-item">
+                        🟢 Report Found
+                    </a>
+
+                    <a href="items.html" class="nav-item active">
+                        📦 My Items
+                    </a>
+
+                    <a href="matches.html" class="nav-item">
+                        🔗 Matches
+                    </a>
+
+                    <a href="profile.html" class="nav-item">
+                        👤 Profile
+                    </a>
+
+                    <a href="admin.html" class="nav-item">
+                        🛠️ Admin
+                    </a>
+
+                    <a href="index.html" class="nav-item logout">
+                        🚪 Logout
+                    </a>
+
+                </nav>
+
+            </aside>
+
+
+            <!-- =========================================
+                 MAIN CONTENT
+            ========================================= -->
+
+            <main class="content">
+
+                <h1 class="page-title">
+                    My Items
+                </h1>
+
+                <p class="page-subtitle">
+                    View and manage the items you have reported.
+                </p>
+
+
+                <!-- =========================================
+                     TABS
+                ========================================= -->
+
+                <div class="items-tabs">
+
+                    <button
+                        class="item-tab active"
+                        onclick="showItems('all', this)">
+                        All Items
+                    </button>
+
+                    <button
+                        class="item-tab"
+                        onclick="showItems('lost', this)">
+                        Lost Items
+                    </button>
+
+                    <button
+                        class="item-tab"
+                        onclick="showItems('found', this)">
+                        Found Items
+                    </button>
+
+                </div>
+
+
+                <!-- =========================================
+                     ITEMS CONTAINER
+                ========================================= -->
+
+                <div id="itemsContainer"></div>
+
+
+                <!-- =========================================
+                     EMPTY MESSAGE
+                ========================================= -->
+
+                <div id="emptyItems" class="empty-items">
+
+                    <div class="empty-icon">
+                        📦
+                    </div>
+
+                    <h2>
+                        No items reported yet
+                    </h2>
+
+                    <p>
+                        Your reported lost and found items will appear here.
+                    </p>
+
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+         EDIT MODAL
+    ========================================= -->
+
+    <div id="editModal" class="edit-modal">
+
+        <div class="edit-modal-content">
+
+            <button
+                class="close-modal"
+                onclick="closeEditModal()">
+                ×
+            </button>
+
+            <h2>
+                ✏️ Edit Item
+            </h2>
+
+
+            <div class="edit-form-group">
+
+                <label for="editItemName">
+                    Item Name
+                </label>
+
+                <input
+                    type="text"
+                    id="editItemName"
+                    placeholder="Enter item name">
+
+            </div>
+
+
+            <div class="edit-form-group">
+
+                <label for="editCategory">
+                    Category
+                </label>
+
+                <select id="editCategory">
+
+                    <option value="">
+                        Select Category
+                    </option>
+
+                    <option value="Electronics">
+                        Electronics
+                    </option>
+
+                    <option value="Mobile">
+                        Mobile
+                    </option>
+
+                    <option value="Laptop">
+                        Laptop
+                    </option>
+
+                    <option value="Wallet">
+                        Wallet
+                    </option>
+
+                    <option value="Bag">
+                        Bag
+                    </option>
+
+                    <option value="Documents">
+                        Documents
+                    </option>
+
+                    <option value="Keys">
+                        Keys
+                    </option>
+
+                    <option value="Clothing">
+                        Clothing
+                    </option>
+
+                    <option value="Jewellery">
+                        Jewellery
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="edit-form-group">
+
+                <label for="editDescription">
+                    Description
+                </label>
+
+                <textarea
+                    id="editDescription"
+                    placeholder="Describe the item"></textarea>
+
+            </div>
+
+
+            <div class="edit-form-group">
+
+                <label for="editLocation">
+                    Location
+                </label>
+
+                <input
+                    type="text"
+                    id="editLocation"
+                    placeholder="Enter location">
+
+            </div>
+
+
+            <div class="edit-form-group">
+
+                <label for="editDate">
+                    Date
+                </label>
+
+                <input
+                    type="date"
+                    id="editDate">
+
+            </div>
+
+
+            <div class="edit-form-group">
+
+                <label for="editTime">
+                    Time
+                </label>
+
+                <input
+                    type="time"
+                    id="editTime">
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="edit-form-buttons">
+
+                <button
+                    class="cancel-edit-btn"
+                    onclick="closeEditModal()">
+                    Cancel
+                </button>
+
+                <button
+                    class="save-edit-btn"
+                    onclick="saveEditedItem()">
+                    💾 Save Changes
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================= -->
+
+    <script>
+
+        /* =========================================
+           LOAD DATA
+        ========================================= */
+
+let lostItems = [];
+let foundItems = [];
+
+async function loadItemsFromBackend() {
+    try {
+        const lostResponse = await fetch("http://localhost:8081/lost-items");
+        const foundResponse = await fetch("http://localhost:8081/found-items");
+
+        if (!lostResponse.ok || !foundResponse.ok) {
+            throw new Error("Unable to load items");
+        }
+
+        lostItems = await lostResponse.json();
+        foundItems = await foundResponse.json();
+
+        showItems("all");
+
+    } catch (error) {
+        console.error("Error loading items:", error);
+        alert("Items load nahi ho paaye. Backend check karo.");
+    }
+}    
+
+
+        /* =========================================
+           EDIT ITEM VARIABLES
+        ========================================= */
+
+        let currentEditType = "";
+        let currentEditIndex = -1;
+
+
+        /* =========================================
+           USER NAME
+        ========================================= */
+
+       const savedUserName =
+    localStorage.getItem("userName");
+
+if (savedUserName) {
+
+    document.getElementById(
+        "itemsUserName"
+    ).textContent = savedUserName;
+
+    document.getElementById(
+        "itemsUserAvatar"
+    ).textContent = savedUserName.charAt(0).toUpperCase();
+
+}
+
+
+        /* =========================================
+           SHOW ITEMS
+        ========================================= */
+
+        function showItems(
+            type,
+            clickedButton = null
+        ) {
+
+            const container =
+                document.getElementById(
+                    "itemsContainer"
+                );
+
+            const emptyMessage =
+                document.getElementById(
+                    "emptyItems"
+                );
+
+
+            /* Clear old items */
+
+            container.innerHTML = "";
+
+
+            /* Update active tab */
+
+            const tabs =
+                document.querySelectorAll(
+                    ".item-tab"
+                );
+
+
+            tabs.forEach(function (tab) {
+
+                tab.classList.remove("active");
+
+            });
+
+
+            if (clickedButton) {
+
+                clickedButton.classList.add("active");
+
+            }
+
+            else {
+
+                tabs[0].classList.add("active");
+
+            }
+
+
+            /* =========================================
+               SELECT ITEMS
+            ========================================= */
+
+            let items = [];
+
+
+            if (type === "lost") {
+
+                items =
+                    lostItems.map(
+                        function (item, index) {
+
+                            return {
+                                ...item,
+                                itemType: "Lost",
+                                originalIndex: index
+                            };
+
+                        }
+                    );
+
+            }
+
+
+            else if (type === "found") {
+
+                items =
+                    foundItems.map(
+                        function (item, index) {
+
+                            return {
+                                ...item,
+                                itemType: "Found",
+                                originalIndex: index
+                            };
+
+                        }
+                    );
+
+            }
+
+
+            else {
+
+                const lost =
+                    lostItems.map(
+                        function (item, index) {
+
+                            return {
+                                ...item,
+                                itemType: "Lost",
+                                originalIndex: index
+                            };
+
+                        }
+                    );
+
+
+                const found =
+                    foundItems.map(
+                        function (item, index) {
+
+                            return {
+                                ...item,
+                                itemType: "Found",
+                                originalIndex: index
+                            };
+
+                        }
+                    );
+
+
+                items = [
+                    ...lost,
+                    ...found
+                ];
+
+            }
+
+
+            /* =========================================
+               EMPTY CHECK
+            ========================================= */
+
+            if (items.length === 0) {
+
+                emptyMessage.style.display =
+                    "block";
+
+                return;
+
+            }
+
+
+            emptyMessage.style.display =
+                "none";
+
+
+            /* =========================================
+               CREATE CARDS
+            ========================================= */
+
+            items.forEach(
+                function (item) {
+
+                    const card =
+                        document.createElement(
+                            "div"
+                        );
+
+                    card.className =
+                        "item-card";
+
+
+                    /* =========================================
+                       MAIN CONTENT
+                    ========================================= */
+
+                    const mainContent =
+                        document.createElement(
+                            "div"
+                        );
+
+                    mainContent.className =
+                        "item-main-content";
+
+
+                    /* =========================================
+                       ITEM PHOTO
+                    ========================================= */
+
+                    const photoContainer =
+                        document.createElement(
+                            "div"
+                        );
+
+                    photoContainer.className =
+                        "item-photo";
+
+
+                    if (item.image) {
+
+                        const image =
+                            document.createElement(
+                                "img"
+                            );
+
+                        image.src =
+                            item.image;
+
+                        image.alt =
+                            item.itemName
+                            ? item.itemName + " photo"
+                            : "Item photo";
+
+                        photoContainer.appendChild(
+                            image
+                        );
+
+                    }
+
+                    else {
+
+                        const noPhoto =
+                            document.createElement(
+                                "div"
+                            );
+
+                        noPhoto.className =
+                            "no-photo";
+
+                        noPhoto.textContent =
+                            "📦";
+
+                        photoContainer.appendChild(
+                            noPhoto
+                        );
+
+                    }
+
+
+                    /* =========================================
+                       ITEM INFO
+                    ========================================= */
+
+                    const info =
+                        document.createElement(
+                            "div"
+                        );
+
+                    info.className =
+                        "item-info";
+
+
+                    const title =
+                        document.createElement(
+                            "h3"
+                        );
+
+                    title.textContent =
+                        item.itemName ||
+                        "Unnamed Item";
+
+
+                    const category =
+                        document.createElement(
+                            "p"
+                        );
+
+                    category.innerHTML =
+                        "<strong>Category:</strong> " +
+                        (item.category || "N/A");
+
+
+                    const location =
+                        document.createElement(
+                            "p"
+                        );
+
+                    location.innerHTML =
+                        "<strong>Location:</strong> " +
+                        (item.location || "N/A");
+
+
+                    const date =
+                        document.createElement("p");
+
+                    date.innerHTML =
+                        "<strong>Date:</strong> " +
+                        (item.date || item.lostDate || item.foundDate || "N/A");    
+
+
+                    const time =
+                        document.createElement(
+                            "p"
+                        );
+
+                    time.innerHTML =
+                        "<strong>Time:</strong> " +
+                        (
+                            item.lostTime ||
+                            item.foundTime ||
+                            "N/A"
+                        );
+
+
+                    const description =
+                        document.createElement(
+                            "p"
+                        );
+
+                    description.innerHTML =
+                        "<strong>Description:</strong> " +
+                        (
+                            item.description ||
+                            "No description"
+                        );
+
+
+                    info.appendChild(title);
+                    info.appendChild(category);
+                    info.appendChild(location);
+                    info.appendChild(date);
+                    info.appendChild(time);
+                    info.appendChild(description);
+
+
+                    /* Add photo + information */
+
+                    mainContent.appendChild(
+                        photoContainer
+                    );
+
+                    mainContent.appendChild(
+                        info
+                    );
+
+
+                    /* =========================================
+                       ACTION AREA
+                    ========================================= */
+
+                    const actions =
+                        document.createElement(
+                            "div"
+                        );
+
+                    actions.className =
+                        "item-actions";
+
+
+                    /* TYPE BADGE */
+
+                    const typeBadge =
+                        document.createElement(
+                            "span"
+                        );
+
+                    typeBadge.className =
+                        "item-type " +
+                        item.itemType.toLowerCase();
+
+                    typeBadge.textContent =
+                        item.itemType;
+
+
+                    /* STATUS */
+
+                    const status =
+                        document.createElement(
+                            "span"
+                        );
+
+                    status.className =
+                        "item-status";
+
+                    status.textContent =
+                        "Reported";
+
+
+                    /* BUTTON CONTAINER */
+
+                    const buttons =
+                        document.createElement(
+                            "div"
+                        );
+
+                    buttons.className =
+                        "action-buttons";
+
+
+                    /* =========================================
+                       EDIT BUTTON
+                    ========================================= */
+
+                    const editButton =
+                        document.createElement(
+                            "button"
+                        );
+
+                    editButton.className =
+                        "edit-btn";
+
+                    editButton.textContent =
+                        "✏️ Edit";
+
+
+                    editButton.onclick =
+                        function () {
+
+                            openEditModal(
+                                item.itemType,
+                                item.originalIndex
+                            );
+
+                        };
+
+
+                    /* =========================================
+                        DELETE BUTTON
+                    ========================================= */
+
+                    const deleteButton =
+                        document.createElement(
+                            "button"
+                        );
+
+                    deleteButton.className =
+                        "delete-btn";
+
+                    deleteButton.textContent =
+                        "🗑️ Delete";
+
+
+                    deleteButton.onclick =
+                        function () {
+
+                            deleteItem(
+                                item.itemType,
+                                item.id
+                            );
+
+                        };
+
+
+                    buttons.appendChild(
+                        editButton
+                    );
+
+                    buttons.appendChild(
+                        deleteButton
+                    );
+
+
+                    actions.appendChild(
+                        typeBadge
+                    );
+
+                    actions.appendChild(
+                        status
+                    );
+
+                    actions.appendChild(
+                        buttons
+                    );
+
+
+                    /* =========================================
+                       ADD EVERYTHING TO CARD
+                    ========================================= */
+
+                    card.appendChild(
+                        mainContent
+                    );
+
+                    card.appendChild(
+                        actions
+                    );
+
+
+                    container.appendChild(
+                        card
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* =========================================
+           DELETE ITEM
+        ========================================= */
+
+async function deleteItem(type, id) {
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this item?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    const endpoint = type === "Lost"
+        ? "lost-items"
+        : "found-items";
+
+    try {
+        const response = await fetch(
+            `http://localhost:8081/${endpoint}/${id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Delete failed");
+        }
+
+        if (type === "Lost") {
+            lostItems = lostItems.filter(item => item.id !== id);
+        } else {
+            foundItems = foundItems.filter(item => item.id !== id);
+        }
+
+        alert("Item deleted successfully!");
+        showItems("all");
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to delete the item. Please try again. ");
+    }
+}
+
+
+        /* =========================================
+            OPEN EDIT MODAL
+        ========================================= */
+
+        function openEditModal(
+            type,
+            index
+        ) {
+
+            currentEditType =
+                type;
+
+            currentEditIndex =
+                index;
+
+
+            let item;
+
+
+            if (type === "Lost") {
+
+                item =
+                    lostItems[index];
+
+            }
+
+            else {
+
+                item =
+                    foundItems[index];
+
+            }
+
+
+            if (!item) {
+
+                alert(
+                    "Item could not be found."
+                );
+
+                return;
+
+            }
+
+
+            /* Fill form */
+
+            document.getElementById(
+                "editItemName"
+            ).value =
+                item.itemName || "";
+
+
+            document.getElementById(
+                "editCategory"
+            ).value =
+                item.category || "";
+
+
+            document.getElementById(
+                "editDescription"
+            ).value =
+                item.description || "";
+
+
+            document.getElementById(
+                "editLocation"
+            ).value =
+                item.location || "";
+
+
+            document.getElementById(
+                "editDate"
+            ).value =
+                item.lostDate ||
+                item.foundDate ||
+                "";
+
+
+            document.getElementById(
+                "editTime"
+            ).value =
+                item.lostTime ||
+                item.foundTime ||
+                "";
+
+
+            /* Show modal */
+
+            document.getElementById(
+                "editModal"
+            ).style.display =
+                "block";
+
+        }
+
+
+        /* =========================================
+           CLOSE EDIT MODAL
+        ========================================= */
+
+        function closeEditModal() {
+
+            document.getElementById(
+                "editModal"
+            ).style.display =
+                "none";
+
+
+            currentEditType =
+                "";
+
+            currentEditIndex =
+                -1;
+
+        }
+
+
+        /* =========================================
+            SAVE EDITED ITEM
+        ========================================= */
+
+async function saveEditedItem() {
+
+    if (currentEditIndex === -1 || currentEditType === "") {
+        return;
+    }
+
+    const itemName = document.getElementById("editItemName").value.trim();
+    const category = document.getElementById("editCategory").value;
+    const description = document.getElementById("editDescription").value.trim();
+    const location = document.getElementById("editLocation").value.trim();
+    const date = document.getElementById("editDate").value;
+    const time = document.getElementById("editTime").value;
+
+    if (!itemName) {
+        alert("Please enter the item name.");
+        return;
+    }
+
+    if (!category) {
+        alert("Please select a category.");
+        return;
+    }
+
+    if (!location) {
+        alert("Please enter the location.");
+        return;
+    }
+
+    const items = currentEditType === "Lost" ? lostItems : foundItems;
+    const currentItem = items[currentEditIndex];
+
+    const endpoint = currentEditType === "Lost" ? "lost-items" : "found-items";
+
+    const updatedItem = {
+        itemName: itemName,
+        color: currentItem.color || "",
+        description: description,
+        location: location,
+        date: date
+    };
+
+    try {
+        const response = await fetch(
+            `http://localhost:8081/${endpoint}/${currentItem.id}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(updatedItem)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Update failed");
+        }
+
+        currentItem.itemName = itemName;
+        currentItem.description = description;
+        currentItem.location = location;
+        currentItem.date = date;
+
+        if (currentEditType === "Lost") {
+            currentItem.lostDate = date;
+            currentItem.lostTime = time;
+        } else {
+            currentItem.foundDate = date;
+            currentItem.foundTime = time;
+        }
+
+        alert("Item updated successfully!");
+        closeEditModal();
+        await loadItemsFromBackend();
+
+    } catch (error) {
+        console.error(error);
+        alert("Item update nahi ho paya.");
+    }
+}
+
+
+
+        /* =========================================
+            CLOSE MODAL WHEN CLICKING OUTSIDE
+        ========================================= */
+
+        window.onclick =
+            function (event) {
+
+                const modal =
+                    document.getElementById(
+                        "editModal"
+                    );
+
+
+                if (event.target === modal) {
+
+                    closeEditModal();
+
+                }
+
+            };
+
+
+        /* =========================================
+            INITIAL LOAD
+        ========================================= */
+
+        loadItemsFromBackend();
+
+    </script>
+
+</body>
+
+</html>

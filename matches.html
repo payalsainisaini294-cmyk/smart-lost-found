@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Matches - Smart Lost & Found</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* ================================
+           MATCH PAGE
+        ================================= */
+
+        .matches-container {
+            max-width: 950px;
+        }
+
+        .match-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .match-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .match-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #f0efff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .match-header h3 {
+            margin: 0 0 5px;
+            color: #333;
+        }
+
+        .match-header p {
+            margin: 0;
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* ================================
+           PHOTO COMPARISON
+        ================================= */
+
+        .photo-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .photo-box {
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .photo-box h4 {
+            margin: 0 0 12px;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .match-photo {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .no-photo {
+            width: 100%;
+            height: 220px;
+            border-radius: 10px;
+            background: #eeeeee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 55px;
+        }
+
+        /* ================================
+           ITEM DETAILS
+        ================================= */
+
+        .match-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .detail-box {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .detail-box h4 {
+            margin: 0 0 8px;
+            color: #333;
+        }
+
+        .detail-box p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .match-reason {
+            margin-top: 20px;
+            background: #f0efff;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .match-reason strong {
+            color: #4b43c5;
+        }
+
+        /* ================================
+           MATCH BADGE
+        ================================= */
+
+        .match-badge {
+            display: inline-block;
+            padding: 7px 14px;
+            background: #e5f8ec;
+            color: #188038;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        /* ================================
+           EMPTY STATE
+        ================================= */
+
+        .empty-matches {
+            background: white;
+            max-width: 850px;
+            padding: 50px 25px;
+            text-align: center;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-top: 25px;
+        }
+
+        .empty-matches .empty-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .empty-matches h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .empty-matches p {
+            color: #777;
+        }
+
+        /* ================================
+           RESPONSIVE
+        ================================= */
+
+        @media (max-width: 768px) {
+
+            .photo-comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .match-details {
+                grid-template-columns: 1fr;
+            }
+
+            .match-card {
+                padding: 18px;
+            }
+
+            .match-photo,
+            .no-photo {
+                height: 200px;
+            }
+        }
+
+/* FIX MATCHES PAGE LAYOUT */
+
+.sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+.main-content {
+    margin-left: 280px !important;
+    width: calc(100% - 280px);
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 25px;
+}
+
+.topbar {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 25px 0;
+}
+
+.matches-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.match-card {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 200px;
+    }
+
+    .main-content {
+        margin-left: 200px !important;
+        width: calc(100% - 200px);
+    }
+}
+
+/* FINAL MATCHES PAGE SPACING FIX */
+
+/* Sidebar navigation */
+.sidebar {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: flex-start !important;
+    align-items: stretch;
+}
+
+.sidebar-nav {
+    margin-top: 20px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Main content spacing */
+.main-content {
+    padding: 18px 20px !important;
+}
+
+/* Heading and subtitle */
+.topbar {
+    min-height: 105px;
+    height: auto !important;
+    padding: 18px 30px !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    margin-bottom: 25px;
+}
+
+.topbar h1 {
+    margin: 0;
+    line-height: 1.3;
+}
+
+.topbar .page-subtitle {
+    margin: 5px 0 0;
+    line-height: 1.5;
+    color: #cccccc;
+}
+
+
+    </style>
+</head>
+
+<body>
+
+    <!-- ================================
+         SIDEBAR
+    ================================= -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <h2>🔍 Smart Lost & Found</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="dashboard.html">
+                🏠 Dashboard
+            </a>
+
+            <a href="lost-item.html">
+                📕 Report Lost
+            </a>
+
+            <a href="found-item.html">
+                📗 Report Found
+            </a>
+
+            <a href="items.html">
+                📦 My Items
+            </a>
+
+            <a href="matches.html" class="active">
+                🔎 Matches
+            </a>
+
+            <a href="profile.html">
+                👤 Profile
+            </a>
+
+            <a href="admin.html">
+                ⚙️ Admin
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- ================================
+         MAIN CONTENT
+    ================================= -->
+
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+
+
+<div class="topbar">
+
+    <div>
+        <h1>Possible Matches</h1>
+        <p class="page-subtitle">
+            Check possible matches between lost and found items.
+        </p>
+    </div>
+
+    <div class="topbar-user">
+        <span class="user-avatar" id="matchUserAvatar">U</span>
+        <span id="topUserName">User</span>
+    </div>
+
+</div>
+
+
+        <!-- ================================
+                MATCHES CONTAINER
+        ================================= -->
+
+        <div class="matches-container">
+
+            <div id="matchesContainer"></div>
+
+        </div>
+
+    </main>
+
+
+    <!-- ================================
+         JAVASCRIPT
+    ================================= -->
+
+<script>
+
+async function loadMatches() {
+
+    const matchesContainer =
+        document.getElementById("matchesContainer");
+
+    try {
+
+        // GET DATA FROM BACKEND
+
+        const lostResponse = await fetch(
+            "http://localhost:8081/lost-items"
+        );
+
+        const foundResponse = await fetch(
+            "http://localhost:8081/found-items"
+        );
+
+        if (!lostResponse.ok || !foundResponse.ok) {
+            throw new Error("Unable to fetch items");
+        }
+
+        const lostItems = await lostResponse.json();
+        const foundItems = await foundResponse.json();
+
+
+        // USER NAME
+
+        const savedUser =
+            localStorage.getItem("userName") ||
+            localStorage.getItem("name") ||
+            "User";
+
+        document.getElementById("topUserName").textContent =
+            savedUser;
+
+        document.getElementById("matchUserAvatar").textContent =
+            savedUser.charAt(0).toUpperCase();
+
+
+        // CHECK MATCH
+
+        function checkMatch(lostItem, foundItem) {
+
+            let score = 0;
+
+            if (
+                lostItem.itemName &&
+                foundItem.itemName &&
+                lostItem.itemName.toLowerCase() ===
+                foundItem.itemName.toLowerCase()
+            ) {
+                score += 40;
+            }
+
+            if (
+                lostItem.color &&
+                foundItem.color &&
+                lostItem.color.toLowerCase() ===
+                foundItem.color.toLowerCase()
+            ) {
+                score += 30;
+            }
+
+            if (
+                lostItem.location &&
+                foundItem.location &&
+                lostItem.location.toLowerCase() ===
+                foundItem.location.toLowerCase()
+            ) {
+                score += 30;
+            }
+
+            return score;
+        }
+
+
+        // FIND MATCHES
+
+        let matches = [];
+
+        lostItems.forEach(function(lostItem) {
+
+            foundItems.forEach(function(foundItem) {
+
+                const score =
+                    checkMatch(lostItem, foundItem);
+
+                if (score >= 70) {
+
+                    matches.push({
+                        lostItem: lostItem,
+                        foundItem: foundItem,
+                        score: score
+                    });
+
+                }
+
+            });
+
+        });
+
+
+        // DISPLAY MATCHES
+
+        if (matches.length === 0) {
+
+            matchesContainer.innerHTML = `
+
+                <div class="empty-matches">
+
+                    <div class="empty-icon">
+                        🔍
+                    </div>
+
+                    <h3>
+                        No Possible Matches Found
+                    </h3>
+
+                    <p>
+                        We couldn't find any matching
+                        lost and found items yet.
+                    </p>
+
+                    <p>
+                        Try reporting more lost or found items.
+                    </p>
+
+                </div>
+
+            `;
+
+        } else {
+
+            matchesContainer.innerHTML =
+                matches.map(function(item) {
+
+                    const lost = item.lostItem;
+                    const found = item.foundItem;
+
+                    return `
+
+                        <div class="match-card">
+
+                            <div class="match-header">
+
+                                <div class="match-icon">
+                                    🔍
+                                </div>
+
+                                <div>
+
+                                    <h3>
+                                        Possible Match Found
+                                    </h3>
+
+                                    <p>
+                                        A lost item may match a found item.
+                                    </p>
+
+                                    <span class="match-badge">
+                                        ✓ Possible Match
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="match-details">
+
+                                <div class="detail-box">
+
+                                    <h4>📕 Lost Item</h4>
+
+                                    <p>
+                                        <strong>Name:</strong>
+                                        ${lost.itemName || "Not available"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Color:</strong>
+                                        ${lost.color || "Not available"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Location:</strong>
+                                        ${lost.location || "Not available"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Date:</strong>
+                                        ${lost.date || "Not available"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Description:</strong>
+                                        ${lost.description || "Not available"}
+                                    </p>
+
+                                </div>
+
+                                <div class="detail-box">
+
+                                    <h4>📗 Found Item</h4>
+
+                                    <p>
+                                        <strong>Name:</strong>
+                                        ${found.itemName || "Not available"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Color:</strong>
+                                        ${found.color || "Not available"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Location:</strong>
+                                        ${found.location || "Not available"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Date:</strong>
+                                        ${found.date || "Not available"}
+                                    </p>
+
+                                    <p>
+                                        <strong>Description:</strong>
+                                        ${found.description || "Not available"}
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="match-reason">
+
+                                <strong>
+                                    🔎 Why this may be a match:
+                                </strong>
+
+                                <p style="margin:8px 0 0;">
+                                    Match score: ${item.score}/100
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }).join("");
+
+        }
+
+    } catch (error) {
+
+        console.error("Matches Error:", error);
+
+        matchesContainer.innerHTML = `
+            <div class="empty-matches">
+                <h3>Unable to load matches</h3>
+                <p>Please check your backend connection.</p>
+            </div>
+        `;
+
+    }
+
+}
+
+
+// LOAD MATCHES
+
+loadMatches();
+
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report Lost Item - Smart Lost & Found</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* ================================
+           IMAGE PREVIEW
+        ================================= */
+
+        .image-preview {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f8ff;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 250px;
+            max-height: 250px;
+            width: auto;
+            height: auto;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid #eee;
+        }
+
+        .remove-image-btn {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #ffe5e5;
+            color: #d93025;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .remove-image-btn:hover {
+            background: #d93025;
+            color: white;
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+
+        <div class="top-brand">
+            <span class="brand-icon">🔎</span>
+            <span>Smart Lost & Found</span>
+        </div>
+
+        <div class="top-user">
+            <span class="user-avatar" id="topUserAvatar">U</span>
+            <span id="topUserName">User</span>
+        </div>
+
+    </header>
+
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <nav>
+
+                <a href="dashboard.html" class="nav-item">
+                    🏠 Dashboard
+                </a>
+
+                <a href="lost-item.html" class="nav-item active">
+                    🔴 Report Lost
+                </a>
+
+                <a href="found-item.html" class="nav-item">
+                    🟢 Report Found
+                </a>
+
+                <a href="items.html" class="nav-item">
+                    📦 My Items
+                </a>
+
+                <a href="matches.html" class="nav-item">
+                    🔗 Matches
+                </a>
+
+                <a href="profile.html" class="nav-item">
+                    👤 Profile
+                </a>
+
+                <a href="admin.html" class="nav-item">
+                    🛠️ Admin
+                </a>
+
+                <a href="index.html" class="nav-item logout">
+                    🚪 Logout
+                </a>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="content">
+
+            <h1 class="page-title">
+                Report Lost Item
+            </h1>
+
+            <p class="page-subtitle">
+                Provide details about the item you lost.
+            </p>
+
+
+            <!-- FORM CARD -->
+            <div class="form-card">
+
+                <form id="lostItemForm">
+
+                    <!-- ITEM NAME -->
+                    <div class="form-group">
+
+                        <label for="itemName">
+                            Item Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="itemName"
+                            placeholder="e.g. Black Wallet"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+                    <div class="form-group">
+
+                        <label for="category">
+                            Category
+                        </label>
+
+                        <select id="category" required>
+
+                            <option value="">
+                                Select Category
+                            </option>
+
+                            <option value="Electronics">
+                                Electronics
+                            </option>
+
+                            <option value="Documents">
+                                Documents
+                            </option>
+
+                            <option value="Wallet">
+                                Wallet
+                            </option>
+
+                            <option value="Bag">
+                                Bag
+                            </option>
+
+                            <option value="Keys">
+                                Keys
+                            </option>
+
+                            <option value="Other">
+                                Other
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+                    <div class="form-group">
+
+                        <label for="description">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="description"
+                            rows="5"
+                            placeholder="Describe your lost item..."
+                            required
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- LOCATION -->
+                    <div class="form-group">
+
+                        <label for="location">
+                            Lost Location
+                        </label>
+
+                        <input
+                            type="text"
+                            id="location"
+                            placeholder="e.g. College Library"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- DATE -->
+                    <div class="form-group">
+
+                        <label for="lostDate">
+                            Lost Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="lostDate"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- TIME -->
+                    <div class="form-group">
+
+                        <label for="lostTime">
+                            Approximate Time
+                        </label>
+
+                        <input
+                            type="time"
+                            id="lostTime"
+                        >
+
+                    </div>
+
+
+                    <!-- IMAGE -->
+                    <div class="form-group">
+
+                        <label for="itemImage">
+                            📷 Item Image
+                        </label>
+
+                        <input
+                            type="file"
+                            id="itemImage"
+                            accept="image/*"
+                        >
+
+                        <small>
+                            Upload an image of the lost item if available.
+                        </small>
+
+
+                        <!-- IMAGE PREVIEW -->
+                        <div
+                            id="imagePreview"
+                            class="image-preview"
+                        >
+
+                            <img
+                                id="previewImage"
+                                src=""
+                                alt="Selected item preview"
+                            >
+
+                        </div>
+
+
+                        <!-- REMOVE IMAGE -->
+                        <button
+                            type="button"
+                            id="removeImageBtn"
+                            class="remove-image-btn"
+                        >
+                            ❌ Remove Image
+                        </button>
+
+                    </div>
+
+
+                    <!-- BUTTONS -->
+                    <div class="form-buttons">
+
+                        <a
+                            href="dashboard.html"
+                            class="cancel-btn"
+                        >
+                            Cancel
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="submit-btn"
+                        >
+                            Report Lost Item
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* ==========================================
+       GET ELEMENTS
+    ========================================== */
+
+    const lostItemForm =
+        document.getElementById("lostItemForm");
+
+    const itemImage =
+        document.getElementById("itemImage");
+
+    const imagePreview =
+        document.getElementById("imagePreview");
+
+    const previewImage =
+        document.getElementById("previewImage");
+
+    const removeImageBtn =
+        document.getElementById("removeImageBtn");
+
+
+    /* ==========================================
+       IMAGE UPLOAD + PREVIEW
+    ========================================== */
+
+    itemImage.addEventListener(
+        "change",
+        function(event) {
+
+            const file =
+                event.target.files[0];
+
+
+            if (!file) {
+
+                return;
+
+            }
+
+
+            /* Check image type */
+
+            if (!file.type.startsWith("image/")) {
+
+                alert(
+                    "Please select a valid image file."
+                );
+
+                itemImage.value = "";
+
+                return;
+
+            }
+
+
+            /* Create temporary preview */
+
+            const reader =
+                new FileReader();
+
+
+            reader.onload =
+                function(e) {
+
+                    previewImage.src =
+                        e.target.result;
+
+                    imagePreview.style.display =
+                        "block";
+
+                    removeImageBtn.style.display =
+                        "inline-block";
+
+                };
+
+
+            reader.readAsDataURL(file);
+
+        }
+    );
+
+
+    /* ==========================================
+       REMOVE IMAGE
+    ========================================== */
+
+    removeImageBtn.addEventListener(
+        "click",
+        function() {
+
+            itemImage.value = "";
+
+            previewImage.src = "";
+
+            imagePreview.style.display =
+                "none";
+
+            removeImageBtn.style.display =
+                "none";
+
+        }
+    );
+
+if (lostItemForm) {
+    lostItemForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const lostItem = {
+            itemName: document.getElementById("itemName").value.trim(),
+            description: document.getElementById("description").value.trim(),
+            location: document.getElementById("location").value.trim(),
+            date: document.getElementById("lostDate").value
+        };
+
+        if (!lostItem.itemName || !lostItem.location) {
+            alert("Please enter item name and location.");
+            return;
+        }
+
+        try {
+            const response = await fetch("http://localhost:8081/lost-items", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(lostItem)
+            });
+
+            if (!response.ok) {
+                const message = await response.text();
+                alert(message || "Lost item submission failed.");
+                return;
+            }
+
+            alert("Lost item reported successfully!");
+            window.location.href = "items.html";
+
+        } catch (error) {
+            alert("Backend connection failed. Please try again.");
+            console.error(error);
+        }
+    });
+}
+</script>
+
+<script>
+    const savedUserName = localStorage.getItem("userName");
+
+    if (savedUserName) {
+        document.getElementById("topUserName").textContent = savedUserName;
+
+        document.getElementById("topUserAvatar").textContent =
+            savedUserName.charAt(0).toUpperCase();
+    }
+</script>
+
+</body>
+</html>
