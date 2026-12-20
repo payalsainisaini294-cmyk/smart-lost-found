@@ -16,3 +16,4 @@ COPY --from=build /app/target/*.jar app.jar
 EXPOSE 10000
 
 ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-10000} -jar app.jar"]
+ENV SERVER_ADDRESS=0.0.0.0
