@@ -1,12 +1,10 @@
-
 services:
   - type: web
     name: smart-lost-found-backend
     runtime: docker
     plan: free
     region: oregon
-    rootDir: backend
-    dockerfilePath: Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     envVars:
       - key: DB_URL
