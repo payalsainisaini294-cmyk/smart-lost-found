@@ -1,8 +1,10 @@
 
 package com.smartlostfound.backend;
 
-import java.net.InetSocketAddress;
-import java.net.Socket;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Properties;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -12,28 +14,36 @@ public class BackendApplication {
 
     public static void main(String[] args) {
 
-        System.out.println("===== TIDB CONNECTION TEST START =====");
+        System.out.println("===== TIDB JDBC LOGIN TEST =====");
 
-        try (Socket socket = new Socket()) {
+        String url = System.getenv("DB_URL");
+        String username = System.getenv("DB_USERNAME");
+        String password = System.getenv("DB_PASSWORD");
 
-            socket.connect(
-                new InetSocketAddress(
-                    "gateway01.ap-southeast-1.prod.aws.tidbcloud.com",
-                    4000
-                ),
-                8000
-            );
+        if (url == null || username == null || password == null) {
+            System.out.println("ERROR: Required DB environment variable is missing.");
+        } else {
+            try {
+                Properties properties = new Properties();
+                properties.setProperty("user", username);
+                properties.setProperty("password", password);
+                properties.setProperty("connectTimeout", "10000");
 
-            System.out.println("TIDB NETWORK: CONNECTED");
+                try (Connection connection =
+                         DriverManager.getConnection(url, properties)) {
 
-        } catch (Exception e) {
+                    System.out.println("TIDB JDBC LOGIN: SUCCESS");
+                }
 
-            System.out.println("TIDB NETWORK: FAILED");
-            System.out.println("ERROR: " + e.getMessage());
-
+            } catch (SQLException e) {
+                System.out.println("TIDB JDBC LOGIN: FAILED");
+                System.out.println("SQL STATE: " + e.getSQLState());
+                System.out.println("ERROR CODE: " + e.getErrorCode());
+                System.out.println("ERROR MESSAGE: " + e.getMessage());
+            }
         }
 
-        System.out.println("===== TIDB CONNECTION TEST END =====");
+        System.out.println("===== TIDB JDBC LOGIN TEST END =====");
 
         SpringApplication.run(BackendApplication.class, args);
     }
