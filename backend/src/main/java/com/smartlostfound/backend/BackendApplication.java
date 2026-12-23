@@ -14,48 +14,57 @@ public class BackendApplication {
 
     public static void main(String[] args) {
 
-        System.out.println("===== TIDB JDBC LOGIN TEST =====");
+        System.out.println("===== TIDB CONNECTION DIAGNOSTIC TEST =====");
 
         String url = System.getenv("DB_URL");
         String username = System.getenv("DB_USERNAME");
         String password = System.getenv("DB_PASSWORD");
 
         if (url == null || username == null || password == null) {
-            System.out.println("ERROR: Required DB environment variable is missing.");
+            System.out.println("ERROR: DB environment variable missing.");
         } else {
-            try {
-                Properties properties = new Properties();
-                properties.setProperty("user", username);
-                properties.setProperty("password", password);
-                properties.setProperty("connectTimeout", "10000");
+
+            Properties properties = new Properties();
+            properties.setProperty("user", username);
+            properties.setProperty("password", password);
+            properties.setProperty("connectTimeout", "10000");
+
+            for (int i = 1; i <= 5; i++) {
+
+                System.out.println("CONNECTION ATTEMPT: " + i);
 
                 try (Connection connection =
                         DriverManager.getConnection(url, properties)) {
 
-                    System.out.println("TIDB JDBC LOGIN: SUCCESS");
+                    System.out.println("CONNECTION " + i + ": SUCCESS");
 
                     try (var statement = connection.createStatement();
                          var result = statement.executeQuery("SELECT 1")) {
 
                         if (result.next()) {
-                            System.out.println("TIDB QUERY TEST: SUCCESS");
+                            System.out.println("QUERY " + i + ": SUCCESS");
                         }
                     }
 
-                    System.out.println("TIDB METADATA TEST: "
-                            + connection.getMetaData().getDatabaseProductName());
+                } catch (SQLException e) {
+                    System.out.println("CONNECTION " + i + ": FAILED");
+                    System.out.println("SQL STATE: " + e.getSQLState());
+                    System.out.println("ERROR CODE: " + e.getErrorCode());
+                    System.out.println("ERROR: " + e.getMessage());
                 }
 
-            } catch (SQLException e) {
-                System.out.println("TIDB JDBC LOGIN: FAILED");
-                System.out.println("SQL STATE: " + e.getSQLState());
-                System.out.println("ERROR CODE: " + e.getErrorCode());
-                System.out.println("ERROR MESSAGE: " + e.getMessage());
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
             }
         }
 
-        System.out.println("===== TIDB JDBC LOGIN TEST END =====");
+        System.out.println("===== DIAGNOSTIC TEST END =====");
 
         SpringApplication.run(BackendApplication.class, args);
     }
 }
+
